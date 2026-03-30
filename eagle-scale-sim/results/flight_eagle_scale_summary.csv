@@ -1,0 +1,17 @@
+metric,value
+policy,eagle_scale
+workload,flight
+mean_rt_ms,9.02
+p95_rt_ms,12.84
+p99_rt_ms,15.13
+max_rt_ms,22.66
+sla_violations_pct,0.00
+prediction_rmse,303.94
+prediction_mape_pct,15.21
+total_cost,8.62
+dropped_requests,0
+scaling_actions,5760
+avg_vm_count,8.43
+avg_cpu_util_pct,55.85
+total_data_points,5760
+experiment_time_sec,1

@@ -1,0 +1,17 @@
+metric,value
+policy,eagle_scale
+workload,flashcrowd
+mean_rt_ms,9.55
+p95_rt_ms,12.83
+p99_rt_ms,13.69
+max_rt_ms,14.62
+sla_violations_pct,0.00
+prediction_rmse,1620.65
+prediction_mape_pct,19.92
+total_cost,0.48
+dropped_requests,0
+scaling_actions,240
+avg_vm_count,4.35
+avg_cpu_util_pct,58.64
+total_data_points,240
+experiment_time_sec,0

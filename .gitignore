@@ -1,0 +1,38 @@
+# Build outputs
+target/
+*.class
+*.jar
+*.war
+
+# Virtual environment
+venv/
+__pycache__/
+*.pyc
+*.pyo
+.Python
+
+# IDE files
+.idea/
+*.iml
+.vscode/
+*.swp
+*.swo
+*~
+.project
+.classpath
+.settings/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Maven wrapper (if generated)
+.mvn/
+
+# TensorFlow/ML models (generated at runtime)
+*.h5
+*.keras
+*.pkl
+
+# Logs
+*.log

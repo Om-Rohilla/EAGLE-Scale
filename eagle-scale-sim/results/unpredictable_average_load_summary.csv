@@ -1,0 +1,17 @@
+metric,value
+policy,average_load
+workload,unpredictable
+mean_rt_ms,9.77
+p95_rt_ms,11.61
+p99_rt_ms,13.47
+max_rt_ms,243.62
+sla_violations_pct,0.63
+prediction_rmse,0.00
+prediction_mape_pct,0.00
+total_cost,8.92
+dropped_requests,33517
+scaling_actions,52
+avg_vm_count,44.61
+avg_cpu_util_pct,34.61
+total_data_points,480
+experiment_time_sec,0

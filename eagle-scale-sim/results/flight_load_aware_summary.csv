@@ -1,0 +1,17 @@
+metric,value
+policy,load_aware
+workload,flight
+mean_rt_ms,28.11
+p95_rt_ms,213.73
+p99_rt_ms,408.57
+max_rt_ms,412.76
+sla_violations_pct,5.40
+prediction_rmse,191.82
+prediction_mape_pct,12.97
+total_cost,17.97
+dropped_requests,118444
+scaling_actions,921
+avg_vm_count,7.49
+avg_cpu_util_pct,70.83
+total_data_points,5760
+experiment_time_sec,0

@@ -1,0 +1,17 @@
+metric,value
+policy,kubernetes_hpa
+workload,flashcrowd
+mean_rt_ms,13.75
+p95_rt_ms,13.47
+p99_rt_ms,258.83
+max_rt_ms,259.33
+sla_violations_pct,1.67
+prediction_rmse,0.00
+prediction_mape_pct,0.00
+total_cost,0.85
+dropped_requests,137836
+scaling_actions,10
+avg_vm_count,8.52
+avg_cpu_util_pct,65.20
+total_data_points,240
+experiment_time_sec,0

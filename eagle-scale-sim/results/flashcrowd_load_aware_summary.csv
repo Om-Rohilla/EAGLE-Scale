@@ -1,0 +1,17 @@
+metric,value
+policy,load_aware
+workload,flashcrowd
+mean_rt_ms,48.23
+p95_rt_ms,304.57
+p99_rt_ms,407.97
+max_rt_ms,411.94
+sla_violations_pct,13.75
+prediction_rmse,973.69
+prediction_mape_pct,10.36
+total_cost,0.73
+dropped_requests,345645
+scaling_actions,27
+avg_vm_count,7.34
+avg_cpu_util_pct,85.40
+total_data_points,240
+experiment_time_sec,0

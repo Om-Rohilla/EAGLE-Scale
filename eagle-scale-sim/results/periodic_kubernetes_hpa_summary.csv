@@ -1,0 +1,17 @@
+metric,value
+policy,kubernetes_hpa
+workload,periodic
+mean_rt_ms,26.27
+p95_rt_ms,277.81
+p99_rt_ms,408.63
+max_rt_ms,413.41
+sla_violations_pct,5.21
+prediction_rmse,0.00
+prediction_mape_pct,0.00
+total_cost,3.91
+dropped_requests,192413
+scaling_actions,78
+avg_vm_count,9.76
+avg_cpu_util_pct,64.23
+total_data_points,960
+experiment_time_sec,0
