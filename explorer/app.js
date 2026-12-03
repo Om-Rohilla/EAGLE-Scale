@@ -22,6 +22,59 @@ const colors = getComputedStyle(document.documentElement);
 const color = (token) => colors.getPropertyValue(token).trim();
 let dataset;
 let request;
+let playbackFrame;
+let remainingPlayback = false;
+const playButton = get("play-trace");
+const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+const playbackDuration = 8500;
+
+function stopPlayback(resume = false) {
+  cancelAnimationFrame(playbackFrame);
+  playbackFrame = undefined;
+  remainingPlayback = resume;
+  playButton.textContent = reducedMotion.matches ? "Next step" : resume ? "Resume trace" : "Play trace";
+}
+
+function togglePlayback() {
+  if (playbackFrame !== undefined) {
+    stopPlayback(true);
+    return;
+  }
+  if (!dataset) return;
+  const last = Number(steps.max);
+  const first = remainingPlayback ? Number(steps.value) : 0;
+  if (reducedMotion.matches) {
+    steps.value = Math.min(last, Number(steps.value) + 1);
+    draw();
+    return;
+  }
+  if (first >= last) {
+    steps.value = 0;
+    draw();
+    stopPlayback();
+    return;
+  }
+  const start = performance.now();
+  steps.value = first;
+  draw();
+  playButton.textContent = "Pause trace";
+  function frame(now) {
+    const index = Math.min(last, first + Math.floor((now - start) * last / playbackDuration));
+    if (Number(steps.value) !== index) {
+      steps.value = index;
+      draw();
+    }
+    if (index === last) stopPlayback();
+    else playbackFrame = requestAnimationFrame(frame);
+  }
+  playbackFrame = requestAnimationFrame(frame);
+}
+
+function renderPeak(traffic) {
+  const peak = Math.max(...traffic.map(([, value]) => value));
+  get("preview-peak").textContent = `${formatter.format(peak)} req/s`;
+  get("run-peak").hidden = false;
+}
 
 function duration(seconds) {
   if (seconds >= 86_400) return `${formatter.format(seconds / 86_400)} d`;
@@ -151,6 +204,7 @@ function renderSelection() {
 
 function renderRun(url) {
   const { traffic, samples, runs } = dataset;
+  renderPeak(traffic);
   const elapsed = samples * dataset.intervalSeconds;
   get("run-description").textContent = `${workload.selectedOptions[0].text} · ${duration(elapsed)} · ${formatter.format(samples)} simulated steps`;
   const download = get("download");
@@ -176,6 +230,7 @@ function renderRun(url) {
 }
 
 async function load() {
+  if (playbackFrame !== undefined || remainingPlayback) stopPlayback();
   request?.abort();
   const current = new AbortController();
   request = current;
@@ -187,6 +242,7 @@ async function load() {
   get("load-error").hidden = true;
   get("loading").hidden = false;
   get("run-description").textContent = "";
+  get("run-peak").hidden = true;
   try {
     let data = cache.get(selected);
     if (!data) {
@@ -209,7 +265,25 @@ get("controls").addEventListener("submit", (event) => event.preventDefault());
 workload.addEventListener("change", load);
 baseline.addEventListener("change", renderSelection);
 metric.addEventListener("change", renderSelection);
-steps.addEventListener("input", draw);
+steps.addEventListener("input", () => {
+  if (playbackFrame !== undefined || remainingPlayback) stopPlayback();
+  draw();
+});
+playButton.addEventListener("click", togglePlayback);
+get("restart-trace").addEventListener("click", () => {
+  stopPlayback();
+  steps.value = 0;
+  draw();
+});
+function updateMotionControl() {
+  if (playbackFrame !== undefined || remainingPlayback) stopPlayback();
+  playButton.textContent = reducedMotion.matches ? "Next step" : "Play trace";
+}
+reducedMotion.addEventListener("change", updateMotionControl);
+updateMotionControl();
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden && playbackFrame !== undefined) stopPlayback(true);
+});
 get("retry").addEventListener("click", load);
 new ResizeObserver(draw).observe(get("traffic-chart"));
 load();

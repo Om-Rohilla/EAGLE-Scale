@@ -1,4 +1,4 @@
-# EAGLE-Scale
+# <img src="explorer/mark.svg" alt="" width="36" height="36"> EAGLE-Scale
 
 EAGLE-Scale is a Java simulator and browser explorer for comparing cloud autoscaling policies under the same synthetic demand. Select a workload, compare response time or capacity, and inspect the cost and reliability trade-offs over the full run.
 
@@ -21,7 +21,7 @@ flowchart LR
     Export --> Browser["Interactive plots and comparison table"]
 ```
 
-The Java simulator includes the policies, the resource model, and the metrics collector. `explorer/scripts/` reproduces the runs and validates matching traffic before export. The dependency-free browser page consumes the committed datasets in `explorer/data/` and shares one inspection cursor across its plots. The optional Python predictor is a separate experiment.
+The Java simulator includes the policies, the resource model, and the metrics collector. `explorer/scripts/` reproduces the runs and validates matching traffic before export. The dependency-free browser page consumes the committed datasets in `explorer/data/`. The experiment labels the peak sampled demand alongside matching trace plots. Play, pause, or scrub the shared inspection cursor across both plots. Visitors who enable reduced motion can step through the trace manually. The optional Python predictor is a separate experiment.
 
 ## Run the explorer locally
 

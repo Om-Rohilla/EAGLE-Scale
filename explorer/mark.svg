@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">
+  <title>EAGLE-Scale</title>
+  <rect width="48" height="48" rx="11" fill="#123b35"/>
+  <path d="m9 28 13-5 14-13-4 12-8 5-3 6-6-2Z" fill="#a9edce"/>
+  <path d="M25 29h12m-18 7h18" fill="none" stroke="#eef9e9" stroke-width="2.4" stroke-linecap="round"/>
+</svg>

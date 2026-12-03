@@ -5,25 +5,33 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Compare four autoscaling policies against the same synthetic traffic. Explore measured results from the EAGLE-Scale Java simulator.">
   <title>EAGLE-Scale · Autoscaling Explorer</title>
-  <link rel="icon" href="data:,">
+  <link rel="icon" href="mark.svg" type="image/svg+xml">
   <link rel="stylesheet" href="styles.css">
   <script type="module" src="app.js"></script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to comparison</a>
   <header class="masthead">
-    <a class="wordmark" href="./">EAGLE<span>Scale</span></a>
+    <a class="wordmark" href="./"><img src="mark.svg" alt="" width="34" height="34">EAGLE-Scale</a>
     <nav aria-label="Project links">
       <a href="#results-title">Results</a>
       <a href="#method">Method</a>
-      <a href="https://github.com/Om-Rohilla/EAGLE-Scale">Source code</a>
+      <a href="https://github.com/Om-Rohilla/EAGLE-Scale">Source</a>
     </nav>
   </header>
   <main id="main" tabindex="-1">
     <section class="intro" aria-labelledby="title">
       <div class="wrap">
-        <div><h1 id="title">Autoscaling under load</h1><p>Compare four policies against the same synthetic traffic.</p></div>
-        <dl class="experiment-facts"><div><dt>Workloads</dt><dd>6</dd></div><div><dt>Policies</dt><dd>4</dd></div><div><dt>Step</dt><dd>15 s</dd></div></dl>
+        <div class="intro-copy">
+          <h1 id="title">Autoscaling under load</h1>
+          <p>Give four scaling policies the same traffic and see where their latency, capacity, and cost diverge.</p>
+          <a class="intro-action" href="#explore">Explore a workload <span aria-hidden="true">↓</span></a>
+        </div>
+        <dl class="intro-facts" aria-label="Simulation setup">
+          <div><dt>Workloads</dt><dd>6</dd></div>
+          <div><dt>Policies</dt><dd>4</dd></div>
+          <div><dt>Simulation step</dt><dd>15 s</dd></div>
+        </dl>
       </div>
     </section>
     <section class="workspace wrap" id="explore" aria-labelledby="workspace-title">
@@ -58,7 +66,10 @@
           </select>
         </label>
       </form>
-      <p id="run-description" class="run-description"></p>
+      <div class="run-heading">
+        <p id="run-description" class="run-description"></p>
+        <p class="run-peak" id="run-peak" hidden><span>Peak sampled demand</span> <strong id="preview-peak">—</strong></p>
+      </div>
       <div id="loading" role="status">Loading simulation data…</div>
       <div id="load-error" role="alert" hidden>
         <p>Couldn’t load this workload. Check your connection and try again.</p>
@@ -79,6 +90,10 @@
           <canvas id="metric-chart" role="img" aria-label="Sampled comparison of response time"></canvas>
           </section>
           <div class="inspect">
+            <div class="timeline-tools">
+              <button type="button" id="play-trace">Play trace</button>
+              <button type="button" id="restart-trace">Back to start</button>
+            </div>
             <label for="time">Inspect a sampled step <output id="time-label" for="time"></output></label>
             <input type="range" id="time" min="0" max="0" value="0">
             <p id="step-values"></p>
