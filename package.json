@@ -1,0 +1,10 @@
+{
+  "name": "eagle-scale-explorer",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node explorer/scripts/build.mjs",
+    "lint": "node --check explorer/app.js && node --check explorer/scripts/export-data.mjs",
+    "test": "node --test explorer/tests/*.test.mjs"
+  }
+}

@@ -18,6 +18,14 @@ public class HybridPredictor {
     private double lastPolyPrediction = 0;
     private double lastLstmPrediction = -1;
 
+    public HybridPredictor() {
+        this(true);
+    }
+
+    public HybridPredictor(boolean useLstm) {
+        lstmBridge.setEnabled(useLstm);
+    }
+
     /**
      * Get hybrid prediction combining polynomial and LSTM.
      * Weight is determined by recent prediction accuracy.

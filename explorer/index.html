@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Compare four autoscaling policies against the same synthetic traffic. Explore measured results from the EAGLE-Scale Java simulator.">
+  <title>EAGLE-Scale · Autoscaling Explorer</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to comparison</a>
+  <header class="masthead">
+    <div class="capsule"><strong>EAGLE-Scale</strong><span>Autoscaling research simulator</span></div>
+    <nav aria-label="Project links">
+      <a href="#method">Method</a>
+      <a href="https://github.com/Om-Rohilla/EAGLE-Scale">Source code</a>
+    </nav>
+  </header>
+  <main id="main" tabindex="-1">
+    <section class="intro" aria-labelledby="title">
+      <div class="wrap">
+        <h1 id="title">What happens when<br>traffic spikes?</h1>
+        <p>Give four autoscalers the same traffic. Compare how quickly they add capacity, how much the modeled resources cost, and what happens to request latency.</p>
+      </div>
+    </section>
+    <section class="workspace wrap" id="explore" aria-labelledby="workspace-title">
+      <div class="workspace-heading">
+        <div><h2 id="workspace-title">Compare a workload</h2><p>Recorded synthetic simulations in 15-second steps.</p></div>
+        <a id="download" class="download" download hidden>Download trace JSON</a>
+      </div>
+      <form id="controls">
+        <label for="workload">Traffic pattern
+          <select id="workload">
+            <option value="flashcrowd">Flash crowd</option>
+            <option value="increasing">Steady growth</option>
+            <option value="periodic">Periodic peaks</option>
+            <option value="unpredictable">Irregular bursts</option>
+            <option value="flight">Flight bookings</option>
+            <option value="multiseason">Week-long cycles</option>
+          </select>
+        </label>
+        <label for="baseline">Compare EAGLE-Scale with
+          <select id="baseline">
+            <option value="kubernetes_hpa">Kubernetes HPA model</option>
+            <option value="load_aware">Load-aware policy</option>
+            <option value="average_load">Average-load policy</option>
+          </select>
+        </label>
+        <label for="metric">Trace to inspect
+          <select id="metric">
+            <option value="latency">Response time</option>
+            <option value="vms">Active virtual machines</option>
+            <option value="containers">Active containers</option>
+            <option value="cpu">Modeled utilization</option>
+          </select>
+        </label>
+      </form>
+      <p id="run-description" class="run-description"></p>
+      <div id="loading" role="status">Loading simulation data…</div>
+      <div id="load-error" role="alert" hidden>
+        <p>Couldn’t load this workload. Check your connection and try again.</p>
+        <button type="button" id="retry">Try again</button>
+      </div>
+      <div id="experiment" hidden>
+        <div class="plots">
+          <div class="plot-heading"><h3>Incoming traffic</h3><span>Requests/s</span></div>
+          <canvas id="traffic-chart" role="img" aria-label="Sampled incoming requests per second over simulated time"></canvas>
+          <div class="plot-heading compare-heading"><h3 id="metric-title">Response time</h3><span id="metric-unit">ms</span></div>
+          <ul class="legend" aria-label="Trace legend">
+            <li><i class="eagle-line"></i>EAGLE-Scale</li>
+            <li><i class="baseline-line"></i><span id="baseline-name"></span></li>
+          </ul>
+          <canvas id="metric-chart" role="img" aria-label="Sampled comparison of response time"></canvas>
+          <p class="chart-footnote">The plots may omit intermediate steps. The comparison table uses the full simulation.</p>
+          <div class="inspect">
+            <label for="time">Inspect a sampled step <output id="time-label" for="time"></output></label>
+            <input type="range" id="time" min="0" max="0" value="0">
+            <p id="step-values"></p>
+          </div>
+        </div>
+        <section class="results" aria-labelledby="results-title">
+          <h3 id="results-title">Full-run results</h3>
+          <div class="table-scroll" tabindex="0" role="region" aria-label="Four-policy comparison table">
+            <table>
+              <thead><tr><th scope="col">Policy</th><th scope="col">Modeled cost</th><th scope="col">P95 latency</th><th scope="col">Steps over 100 ms</th><th scope="col">Dropped requests</th></tr></thead>
+              <tbody id="results-body"></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+      <noscript><p>Enable JavaScript to inspect the recordings, or download the raw simulator code from GitHub.</p></noscript>
+    </section>
+    <section class="method" id="method" aria-labelledby="method-title">
+      <div class="wrap">
+        <h2 id="method-title">How to read the results</h2>
+        <dl>
+          <div><dt>Capacity</dt><dd>Each policy sees the same requests per second and decides how many resources to allocate. EAGLE-Scale combines a polynomial forecast, anomaly detection, and simulated VM and container decisions.</dd></div>
+          <div><dt>Latency and drops</dt><dd>A queueing approximation converts demand and capacity into response time. P95 is the 95th-percentile step latency. Steps over 100 ms and dropped requests are counted separately.</dd></div>
+          <div><dt>Modeled cost</dt><dd>The simulator applies its own instance rates and allocation assumptions. The policies have different modeled resource and pricing rules, so the table is specific to these runs.</dd></div>
+        </dl>
+        <p class="method-note">The workloads are synthetic and the HPA baseline is an approximation. The website uses the Java-only mode with polynomial predictions. It replays recorded results from the simulator. <a href="https://github.com/Om-Rohilla/EAGLE-Scale#reproduce-the-results">Reproduce the results on your machine</a>.</p>
+      </div>
+    </section>
+  </main>
+  <footer class="wrap">EAGLE-Scale simulation explorer</footer>
+</body>
+</html>
