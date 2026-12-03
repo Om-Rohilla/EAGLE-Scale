@@ -12,8 +12,9 @@
 <body>
   <a class="skip" href="#main">Skip to comparison</a>
   <header class="masthead">
-    <div class="capsule"><strong>EAGLE-Scale</strong><span>Autoscaling research simulator</span></div>
+    <a class="wordmark" href="./">EAGLE<span>Scale</span></a>
     <nav aria-label="Project links">
+      <a href="#results-title">Results</a>
       <a href="#method">Method</a>
       <a href="https://github.com/Om-Rohilla/EAGLE-Scale">Source code</a>
     </nav>
@@ -21,13 +22,13 @@
   <main id="main" tabindex="-1">
     <section class="intro" aria-labelledby="title">
       <div class="wrap">
-        <h1 id="title">What happens when<br>traffic spikes?</h1>
-        <p>Give four autoscalers the same traffic. Compare how quickly they add capacity, how much the modeled resources cost, and what happens to request latency.</p>
+        <div><h1 id="title">Autoscaling under load</h1><p>Compare four policies against the same synthetic traffic.</p></div>
+        <dl class="experiment-facts"><div><dt>Workloads</dt><dd>6</dd></div><div><dt>Policies</dt><dd>4</dd></div><div><dt>Step</dt><dd>15 s</dd></div></dl>
       </div>
     </section>
     <section class="workspace wrap" id="explore" aria-labelledby="workspace-title">
       <div class="workspace-heading">
-        <div><h2 id="workspace-title">Compare a workload</h2><p>Recorded synthetic simulations in 15-second steps.</p></div>
+        <h2 id="workspace-title">Experiment</h2>
         <a id="download" class="download" download hidden>Download trace JSON</a>
       </div>
       <form id="controls">
@@ -65,21 +66,25 @@
       </div>
       <div id="experiment" hidden>
         <div class="plots">
-          <div class="plot-heading"><h3>Incoming traffic</h3><span>Requests/s</span></div>
+          <section class="plot" aria-labelledby="traffic-title">
+          <div class="plot-heading"><h3 id="traffic-title">Incoming traffic</h3><span>Requests/s</span></div>
           <canvas id="traffic-chart" role="img" aria-label="Sampled incoming requests per second over simulated time"></canvas>
-          <div class="plot-heading compare-heading"><h3 id="metric-title">Response time</h3><span id="metric-unit">ms</span></div>
+          </section>
+          <section class="plot" aria-labelledby="metric-title">
+          <div class="plot-heading"><h3 id="metric-title">Response time</h3><span id="metric-unit">ms</span></div>
           <ul class="legend" aria-label="Trace legend">
             <li><i class="eagle-line"></i>EAGLE-Scale</li>
             <li><i class="baseline-line"></i><span id="baseline-name"></span></li>
           </ul>
           <canvas id="metric-chart" role="img" aria-label="Sampled comparison of response time"></canvas>
-          <p class="chart-footnote">The plots may omit intermediate steps. The comparison table uses the full simulation.</p>
+          </section>
           <div class="inspect">
             <label for="time">Inspect a sampled step <output id="time-label" for="time"></output></label>
             <input type="range" id="time" min="0" max="0" value="0">
             <p id="step-values"></p>
           </div>
         </div>
+        <p class="chart-footnote">Charts show sampled steps. Full-run results include every step.</p>
         <section class="results" aria-labelledby="results-title">
           <h3 id="results-title">Full-run results</h3>
           <div class="table-scroll" tabindex="0" role="region" aria-label="Four-policy comparison table">

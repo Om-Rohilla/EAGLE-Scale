@@ -18,6 +18,8 @@ const metric = get("metric");
 const formatter = new Intl.NumberFormat("en-US", { maximumFractionDigits: 1 });
 const currency = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" });
 const cache = new Map();
+const colors = getComputedStyle(document.documentElement);
+const color = (token) => colors.getPropertyValue(token).trim();
 let dataset;
 let request;
 
@@ -50,36 +52,48 @@ function chart(canvas, series, times, current, threshold) {
   context.textBaseline = "middle";
   for (let tick = 0; tick <= 4; tick++) {
     const value = maxValue * tick / 4;
-    context.strokeStyle = "#d9dfd4";
+    context.strokeStyle = color("--grid");
     context.beginPath();
     context.moveTo(pad.left, y(value));
     context.lineTo(width - pad.right, y(value));
     context.stroke();
-    context.fillStyle = "#52645e";
+    context.fillStyle = color("--muted");
     context.fillText(formatter.format(value), pad.left - 7, y(value));
   }
 
   const tickCount = width < 450 ? 3 : 5;
   for (let tick = 0; tick <= tickCount; tick++) {
     const time = maxTime * tick / tickCount;
-    context.fillStyle = "#52645e";
+    context.fillStyle = color("--muted");
     context.textAlign = tick === 0 ? "left" : tick === tickCount ? "right" : "center";
     context.fillText(duration(time), x(time), height - 8);
   }
 
   if (threshold && threshold <= maxValue) {
-    context.strokeStyle = "#7a625b";
+    context.strokeStyle = color("--threshold");
     context.setLineDash([2, 5]);
     context.beginPath();
     context.moveTo(pad.left, y(threshold));
     context.lineTo(width - pad.right, y(threshold));
     context.stroke();
-    context.fillStyle = "#6b554e";
+    context.fillStyle = color("--threshold");
     context.textAlign = "right";
     context.fillText("100 ms threshold", width - pad.right - 3, y(threshold) - 8);
   }
 
   for (const { values, color, dashed } of series) {
+    if (series.length === 1) {
+      const fill = context.createLinearGradient(0, pad.top, 0, height - pad.bottom);
+      fill.addColorStop(0, "#79bfff42");
+      fill.addColorStop(1, "#79bfff00");
+      context.fillStyle = fill;
+      context.beginPath();
+      context.moveTo(x(times[0]), y(0));
+      values.forEach((value, index) => context.lineTo(x(times[index]), y(value)));
+      context.lineTo(x(times.at(-1)), y(0));
+      context.closePath();
+      context.fill();
+    }
     context.strokeStyle = color;
     context.lineWidth = 1.65;
     context.setLineDash(dashed ? [5, 4] : []);
@@ -87,7 +101,7 @@ function chart(canvas, series, times, current, threshold) {
     values.forEach((value, index) => context.lineTo(x(times[index]), y(value)));
     context.stroke();
   }
-  context.strokeStyle = "#606d62";
+  context.strokeStyle = color("--cursor");
   context.lineWidth = 1;
   context.setLineDash([3, 4]);
   context.beginPath();
@@ -111,10 +125,10 @@ function draw() {
   const arrivals = dataset.traffic.map(([, value]) => value);
   const eagle = dataset.runs.eagle_scale.trace.map((row) => row[kind.column]);
   const comparison = dataset.runs[selected].trace.map((row) => row[kind.column]);
-  chart(get("traffic-chart"), [{ values: arrivals, color: "#3e5651" }], times, current);
+  chart(get("traffic-chart"), [{ values: arrivals, color: color("--traffic") }], times, current);
   chart(get("metric-chart"), [
-    { values: comparison, color: "#9c482d", dashed: true },
-    { values: eagle, color: "#176657" },
+    { values: comparison, color: color("--baseline"), dashed: true },
+    { values: eagle, color: color("--eagle") },
   ], times, current, metric.value === "latency" ? 100 : null);
   get("time-label").value = duration(times[current]);
   steps.setAttribute("aria-valuetext", duration(times[current]));
@@ -128,6 +142,9 @@ function renderSelection() {
   get("metric-title").textContent = kind.title;
   get("metric-unit").textContent = kind.unit;
   get("baseline-name").textContent = policyNames[baseline.value];
+  for (const row of get("results-body").rows) {
+    row.classList.toggle("selected-baseline", row.dataset.policy === baseline.value);
+  }
   get("metric-chart").setAttribute("aria-label", `Sampled ${kind.title.toLowerCase()} for EAGLE-Scale and ${policyNames[baseline.value]}`);
   draw();
 }
@@ -146,6 +163,7 @@ function renderRun(url) {
     const heading = document.createElement("th");
     heading.scope = "row";
     heading.textContent = policyNames[key];
+    row.dataset.policy = key;
     row.append(heading);
     for (const value of [currency.format(run.cost), `${run.p95.toFixed(2)} ms`, `${run.sla.toFixed(2)}%`, formatter.format(run.drops)]) {
       row.insertCell().textContent = value;

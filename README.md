@@ -1,12 +1,27 @@
 # EAGLE-Scale
 
-EAGLE-Scale is a time-stepped autoscaling simulator for students and engineers comparing capacity policies. Four policies see the same synthetic workload. The simulator records request latency, allocated VMs and containers, modeled costs, and dropped requests.
+EAGLE-Scale is a Java simulator and browser explorer for comparing cloud autoscaling policies under the same synthetic demand. Select a workload, compare response time or capacity, and inspect the cost and reliability trade-offs over the full run.
 
-The browser explorer compares EAGLE-Scale with an average-load policy, a load-aware policy, and a simplified Kubernetes HPA model. Choose one of six traffic patterns, switch the metric, and scrub the sampled trace. The summary table uses every 15-second step in each run.
+![EAGLE-Scale explorer showing incoming demand and sampled response times side by side](docs/explorer.png)
 
-[Open the live autoscaling explorer](https://eagle-scale-explorer.vercel.app/)
+[Autoscaling explorer](https://eagle-scale-explorer.vercel.app/)
 
-![EAGLE-Scale explorer comparing response times during a flash crowd](docs/explorer.png)
+## Why build it
+
+Scaling decisions look different when traffic rises abruptly, grows steadily, or returns in cycles. This project makes that comparison repeatable. Each policy receives identical arrivals, so the differences in the results can be traced to allocation decisions and the model assumptions.
+
+## Architecture
+
+```mermaid
+flowchart LR
+    Load["Seeded workload"] --> Sim["15-second Java simulation"]
+    Policy["One of four policies"] --> Sim
+    Sim --> CSV["Per-step metrics"]
+    CSV --> Export["Validated JSON and full-run summaries"]
+    Export --> Browser["Interactive plots and comparison table"]
+```
+
+The Java simulator includes the policies, the resource model, and the metrics collector. `explorer/scripts/` reproduces the runs and validates matching traffic before export. The dependency-free browser page consumes the committed datasets in `explorer/data/` and shares one inspection cursor across its plots. The optional Python predictor is a separate experiment.
 
 ## Run the explorer locally
 
