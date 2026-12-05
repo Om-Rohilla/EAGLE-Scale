@@ -1,6 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">
-  <title>EAGLE-Scale</title>
-  <rect width="48" height="48" rx="11" fill="#123b35"/>
-  <path d="m9 28 13-5 14-13-4 12-8 5-3 6-6-2Z" fill="#a9edce"/>
-  <path d="M25 29h12m-18 7h18" fill="none" stroke="#eef9e9" stroke-width="2.4" stroke-linecap="round"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-labelledby="title">
+  <title id="title">EAGLE-Scale — descending flight feathers</title>
+  <rect width="64" height="64" rx="15" fill="#103c34"/>
+  <path fill="#eaf5df" d="M9 17c13 3 26 1 40-5l7 3-9 8c-10 4-19 6-29 6zm11 15c9 0 18-2 27-6l-6 9c-6 3-11 4-16 4zm7 10c5-1 9-2 13-4l-9 15z"/>
 </svg>
