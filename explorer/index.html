@@ -14,8 +14,8 @@
   <header class="masthead">
     <a class="wordmark" href="./"><img src="mark.svg" alt="" width="34" height="34">EAGLE-Scale</a>
     <nav aria-label="Project links">
-      <a href="#results-title">Results</a>
-      <a href="#method">Method</a>
+      <a href="#explore">Workspace</a>
+      <a href="#method">How it works</a>
       <a href="https://github.com/Om-Rohilla/EAGLE-Scale">Source</a>
     </nav>
   </header>
@@ -23,20 +23,22 @@
     <section class="intro" aria-labelledby="title">
       <div class="wrap">
         <div class="intro-copy">
-          <h1 id="title">Autoscaling under load</h1>
-          <p>Give four scaling policies the same traffic and see where their latency, capacity, and cost diverge.</p>
-          <a class="intro-action" href="#explore">Explore a workload <span aria-hidden="true">↓</span></a>
+          <h1 id="title">When should capacity grow?</h1>
+          <p>Scale too late and requests queue. Scale too soon and idle machines cost money. Compare four ways to make that decision against exactly the same traffic.</p>
+          <a class="intro-action" href="#explore">Compare policies <span aria-hidden="true">↓</span></a>
         </div>
-        <dl class="intro-facts" aria-label="Simulation setup">
-          <div><dt>Workloads</dt><dd>6</dd></div>
-          <div><dt>Policies</dt><dd>4</dd></div>
-          <div><dt>Simulation step</dt><dd>15 s</dd></div>
-        </dl>
+        <section class="comparison-slip" aria-labelledby="slip-title">
+          <div class="slip-heading"><h2 id="slip-title">Run comparison</h2><span id="slip-workload">Synthetic workload</span></div>
+          <div class="slip-row slip-labels"><span>Policy</span><span>Modeled cost</span><span>P95 latency</span></div>
+          <div class="slip-row"><strong>EAGLE-Scale</strong><output id="eagle-cost">—</output><output id="eagle-latency">—</output></div>
+          <div class="slip-row"><strong id="slip-baseline">Baseline</strong><output id="baseline-cost">—</output><output id="baseline-latency">—</output></div>
+          <a href="#results-title">See all four policies ↓</a>
+        </section>
       </div>
     </section>
     <section class="workspace wrap" id="explore" aria-labelledby="workspace-title">
       <div class="workspace-heading">
-        <h2 id="workspace-title">Experiment</h2>
+        <h2 id="workspace-title">Policy workspace</h2>
         <a id="download" class="download" download hidden>Download trace JSON</a>
       </div>
       <form id="controls">
@@ -104,7 +106,8 @@
           <h3 id="results-title">Full-run results</h3>
           <div class="table-scroll" tabindex="0" role="region" aria-label="Four-policy comparison table">
             <table>
-              <thead><tr><th scope="col">Policy</th><th scope="col">Modeled cost</th><th scope="col">P95 latency</th><th scope="col">Steps over 100 ms</th><th scope="col">Dropped requests</th></tr></thead>
+              <caption>Four policies on the same workload, measured over the complete run</caption>
+              <thead><tr><th scope="col">Policy</th><th scope="col">Modeled cost</th><th scope="col">P95 latency</th><th scope="col">Steps over 100 ms (%)</th><th scope="col">Dropped requests</th></tr></thead>
               <tbody id="results-body"></tbody>
             </table>
           </div>
@@ -114,16 +117,22 @@
     </section>
     <section class="method" id="method" aria-labelledby="method-title">
       <div class="wrap">
-        <h2 id="method-title">How to read the results</h2>
+        <div class="method-intro"><h2 id="method-title">How the experiment works</h2>
+        <p>For platform engineers comparing capacity policies, and students learning why a faster response can cost more. Start with a flash crowd, switch the trace to active machines, then check whether the extra capacity reduced latency or dropped requests.</p></div>
         <dl>
-          <div><dt>Capacity</dt><dd>Each policy sees the same requests per second and decides how many resources to allocate. EAGLE-Scale combines a polynomial forecast, anomaly detection, and simulated VM and container decisions.</dd></div>
-          <div><dt>Latency and drops</dt><dd>A queueing approximation converts demand and capacity into response time. P95 is the 95th-percentile step latency. Steps over 100 ms and dropped requests are counted separately.</dd></div>
-          <div><dt>Modeled cost</dt><dd>The simulator applies its own instance rates and allocation assumptions. The policies have different modeled resource and pricing rules, so the table is specific to these runs.</dd></div>
+          <div><dt>Forecast the demand</dt><dd>Every 15 seconds the Java simulator supplies an arrival rate. EAGLE-Scale fits a quadratic curve to up to 20 recent observations. A z-score and the change since the last step flag unusual demand.</dd></div>
+          <div><dt>Compare the response</dt><dd>EAGLE-Scale adjusts virtual machines and containers. Compare it with a reactive CPU threshold, a load-aware forecast, or a simplified Kubernetes HPA. Each sees the same synthetic arrivals.</dd></div>
+          <div><dt>Read the trade-off</dt><dd>P95 is the 95th percentile of simulated step latency. Read it alongside modeled spend, the percentage of steps above 100 ms, and dropped requests. The policies use different allocation and pricing rules.</dd></div>
         </dl>
         <p class="method-note">The workloads are synthetic and the HPA baseline is an approximation. The website uses the Java-only mode with polynomial predictions. It replays recorded results from the simulator. <a href="https://github.com/Om-Rohilla/EAGLE-Scale#reproduce-the-results">Reproduce the results on your machine</a>.</p>
       </div>
     </section>
   </main>
-  <footer class="wrap">EAGLE-Scale simulation explorer</footer>
+  <footer class="wrap">
+    <a class="wordmark" href="#main"><img src="mark.svg" alt="" width="28" height="28">EAGLE-Scale</a>
+    <nav aria-label="Connect with Om Rohilla"><strong>Connect with Om Rohilla</strong>
+      <a href="https://x.com/rhll_om">X</a><a href="https://www.linkedin.com/in/rohilla-om/">LinkedIn</a><a href="https://github.com/Om-Rohilla">GitHub</a>
+    </nav>
+  </footer>
 </body>
 </html>

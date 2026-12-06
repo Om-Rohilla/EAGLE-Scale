@@ -10,6 +10,8 @@ EAGLE-Scale is a Java simulator and browser explorer for comparing cloud autosca
 
 Scaling decisions look different when traffic rises abruptly, grows steadily, or returns in cycles. This project makes that comparison repeatable. Each policy receives identical arrivals, so the differences in the results can be traced to allocation decisions and the model assumptions.
 
+A platform engineer can use the flash-crowd run to ask whether extra machines arrive early enough to keep latency down. A systems student can test the same question against periodic traffic and compare it with the simpler CPU threshold policy. The browser replays the exported runs locally. It requires no cloud or cluster credentials.
+
 ## Architecture
 
 ```mermaid
@@ -21,7 +23,7 @@ flowchart LR
     Export --> Browser["Interactive plots and comparison table"]
 ```
 
-The Java simulator includes the policies, the resource model, and the metrics collector. `explorer/scripts/` reproduces the runs and validates matching traffic before export. The dependency-free browser page consumes the committed datasets in `explorer/data/`. The experiment labels the peak sampled demand alongside matching trace plots. Play, pause, or scrub the shared inspection cursor across both plots. Visitors who enable reduced motion can step through the trace manually. The optional Python predictor is a separate experiment.
+The Java simulator includes the policies, the resource model, and the metrics collector. `explorer/scripts/` reproduces the runs and validates matching traffic before export. The dependency-free browser page consumes the committed datasets in `explorer/data/`. A run summary presents cost and P95 latency for the selected pair. The browser validates the workload, time axis, policy set and trace lengths before it displays or caches a dataset. The experiment labels the peak sampled demand alongside matching trace plots. Play, pause, or scrub the shared inspection cursor across both plots. Visitors who enable reduced motion can step through the trace manually. The optional Python predictor is a separate experiment.
 
 ## Run the explorer locally
 
@@ -65,3 +67,7 @@ This writes the case under `eagle-scale-sim/results/`. Existing files for that e
 - P95 latency is the 95th percentile of step latency. The threshold count measures steps over 100 ms. Dropped requests are a separate modeled count. Dollar figures are simulated, and these experiments do not establish savings on a production workload.
 
 Source paths include `eagle-scale-sim/src/main/java` for the Java runner and policies, `eagle-scale-sim/python_models` for experimental Python models, and `explorer/` for the browser, datasets, tests and regeneration scripts.
+
+## Connect with Om Rohilla
+
+[X](https://x.com/rhll_om) · [LinkedIn](https://www.linkedin.com/in/rohilla-om/) · [GitHub](https://github.com/Om-Rohilla)

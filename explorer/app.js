@@ -1,10 +1,6 @@
+import { isValidRun, policyNames, sampleCounts } from "./trace.js";
+
 const get = (id) => document.getElementById(id);
-const policyNames = {
-  eagle_scale: "EAGLE-Scale",
-  average_load: "Average-load policy",
-  load_aware: "Load-aware policy",
-  kubernetes_hpa: "Kubernetes HPA model",
-};
 const metrics = {
   latency: { title: "Response time", unit: "ms", column: 0, precision: 1 },
   vms: { title: "Active virtual machines", unit: "VMs", column: 1, precision: 0 },
@@ -137,8 +133,8 @@ function chart(canvas, series, times, current, threshold) {
   for (const { values, color, dashed } of series) {
     if (series.length === 1) {
       const fill = context.createLinearGradient(0, pad.top, 0, height - pad.bottom);
-      fill.addColorStop(0, "#79bfff42");
-      fill.addColorStop(1, "#79bfff00");
+      fill.addColorStop(0, "#35868a38");
+      fill.addColorStop(1, "#35868a00");
       context.fillStyle = fill;
       context.beginPath();
       context.moveTo(x(times[0]), y(0));
@@ -192,6 +188,14 @@ function draw() {
 function renderSelection() {
   if (!dataset) return;
   const kind = metrics[metric.value];
+  const reference = dataset.runs[baseline.value];
+  const eagle = dataset.runs.eagle_scale;
+  get("slip-workload").textContent = workload.selectedOptions[0].text;
+  get("slip-baseline").textContent = policyNames[baseline.value];
+  for (const [prefix, run] of [["eagle", eagle], ["baseline", reference]]) {
+    get(prefix + "-cost").textContent = currency.format(run.cost);
+    get(prefix + "-latency").textContent = formatter.format(run.p95) + " ms";
+  }
   get("metric-title").textContent = kind.title;
   get("metric-unit").textContent = kind.unit;
   get("baseline-name").textContent = policyNames[baseline.value];
@@ -235,7 +239,6 @@ async function load() {
   const current = new AbortController();
   request = current;
   const selected = workload.value;
-  const url = `data/${selected}.json`;
   dataset = null;
   get("download").hidden = true;
   get("experiment").hidden = true;
@@ -243,12 +246,18 @@ async function load() {
   get("loading").hidden = false;
   get("run-description").textContent = "";
   get("run-peak").hidden = true;
+  get("slip-workload").textContent = "Awaiting data";
+  get("slip-baseline").textContent = "Baseline";
+  for (const id of ["baseline-cost", "baseline-latency", "eagle-cost", "eagle-latency"]) get(id).textContent = "—";
   try {
+    if (!Object.hasOwn(sampleCounts, selected)) throw new Error("Unknown workload");
+    const url = `data/${selected}.json`;
     let data = cache.get(selected);
     if (!data) {
       const response = await fetch(url, { signal: current.signal });
       if (!response.ok) throw new Error("Simulation data was unavailable");
       data = await response.json();
+      if (!isValidRun(data, selected)) throw new Error("Invalid simulation data");
       cache.set(selected, data);
     }
     if (request !== current) return;
