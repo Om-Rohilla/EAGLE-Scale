@@ -23,7 +23,7 @@ flowchart LR
     Export --> Browser["Interactive plots and comparison table"]
 ```
 
-The Java simulator includes the policies, the resource model, and the metrics collector. `explorer/scripts/` reproduces the runs and validates matching traffic before export. The dependency-free browser page consumes the committed datasets in `explorer/data/`. A run summary presents cost and P95 latency for the selected pair. The browser validates the workload, time axis, policy set and trace lengths before it displays or caches a dataset. The experiment labels the peak sampled demand alongside matching trace plots. Play, pause, or scrub the shared inspection cursor across both plots. Visitors who enable reduced motion can step through the trace manually. The optional Python predictor is a separate experiment.
+The Java simulator includes the policies, the resource model, and the metrics collector. `explorer/scripts/` reproduces the runs and validates matching traffic before export. The dependency-free browser page loads one workload at a time from the static build. A run summary presents cost and P95 latency for the selected pair. The browser validates the workload, time axis, policy set and trace lengths before it displays or caches a dataset. The experiment labels the peak sampled demand alongside matching trace plots. Play, pause, or scrub the shared inspection cursor across both plots. Visitors who enable reduced motion can step through the trace manually. The optional Python predictor is a separate experiment.
 
 ## Run the explorer locally
 
@@ -47,7 +47,7 @@ sh explorer/scripts/reproduce.sh
 npm test
 ```
 
-This builds the Java runner, executes 24 simulations in an isolated temporary directory, and refreshes the explorer datasets. The export step rejects mismatched workloads, step counts, and arrival traces. The checked-in browser data was generated with `--java-only`, which uses the polynomial predictor and skips the optional Python LSTM. Charts sample long traces for legibility. Downloaded JSON includes those samples and the full-run summary.
+This builds the Java runner, executes 24 simulations in an isolated temporary directory, and refreshes the explorer datasets. The exporter publishes the six workloads in one atomic rename of `explorer/data/recordings.jsonl`. The build validates the recording and emits the individual JSON downloads. Concurrent writers fail if `explorer/data/.recordings.pending` exists. If a process is killed, confirm it has exited before removing that pending file and rerunning. The export step rejects mismatched workloads, step counts, and arrival traces. The checked-in browser data was generated with `--java-only`, which uses the polynomial predictor and skips the optional Python LSTM. Charts sample long traces for legibility. Downloaded JSON includes those samples and the full-run summary.
 
 To run one case and inspect its complete CSV output:
 

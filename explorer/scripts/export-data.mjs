@@ -1,5 +1,7 @@
-import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { mkdir, open, readFile, rename, unlink } from "node:fs/promises";
 import { resolve } from "node:path";
+
+import { isValidRun } from "../trace.js";
 
 const [source, output] = process.argv.slice(2);
 if (!source || !output) throw new Error("Specify the simulator results and explorer output directories.");
@@ -21,8 +23,7 @@ function number(value, field) {
   return Number(value);
 }
 
-await mkdir(output, { recursive: true });
-for (const workload of workloads) {
+async function recording(workload) {
   const runs = {};
   let sharedTraffic;
   for (const policy of policies) {
@@ -58,5 +59,24 @@ for (const workload of workloads) {
   const traffic = runs.eagle_scale.traffic;
   for (const run of Object.values(runs)) delete run.traffic;
   const dataset = { workload, mode: "java-only", intervalSeconds: 15, samples: sharedTraffic.length, traffic, runs };
-  await writeFile(resolve(output, `${workload}.json`), JSON.stringify(dataset) + "\n");
+  if (!isValidRun(dataset, workload)) throw new Error(`Invalid recording: ${workload}`);
+  return JSON.stringify(dataset);
+}
+
+// The lock file is also the pending generation. Rename publishes all six records together.
+await mkdir(output, { recursive: true });
+const pending = resolve(output, ".recordings.pending");
+const destination = resolve(output, "recordings.jsonl");
+const file = await open(pending, "wx");
+try {
+  for (const workload of workloads) {
+    await file.writeFile(await recording(workload) + "\n");
+  }
+  await file.sync();
+  await file.close();
+  await rename(pending, destination);
+} catch (error) {
+  await file.close();
+  await unlink(pending);
+  throw error;
 }

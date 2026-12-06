@@ -165,11 +165,19 @@ function chart(canvas, series, times, current, threshold) {
   }
 }
 
+function selectedMetric() {
+  const kind = metrics[metric.value];
+  if (metric.value === "vms" && baseline.value === "kubernetes_hpa") {
+    return { ...kind, title: "Active VMs and pods", axisUnit: "count", baselineUnit: "pods" };
+  }
+  return { ...kind, axisUnit: kind.unit, baselineUnit: kind.unit };
+}
+
 function draw() {
   if (!dataset || get("experiment").hidden) return;
   const selected = baseline.value;
   const current = Number(steps.value);
-  const kind = metrics[metric.value];
+  const kind = selectedMetric();
   const times = dataset.traffic.map(([time]) => time);
   const arrivals = dataset.traffic.map(([, value]) => value);
   const eagle = dataset.runs.eagle_scale.trace.map((row) => row[kind.column]);
@@ -182,12 +190,12 @@ function draw() {
   get("time-label").value = duration(times[current]);
   steps.setAttribute("aria-valuetext", duration(times[current]));
   const value = (number) => number.toFixed(kind.precision);
-  get("step-values").textContent = `${formatter.format(arrivals[current])} requests/s · EAGLE-Scale ${value(eagle[current])} ${kind.unit} · ${policyNames[selected]} ${value(comparison[current])} ${kind.unit}`;
+  get("step-values").textContent = `${formatter.format(arrivals[current])} requests/s · EAGLE-Scale ${value(eagle[current])} ${kind.unit} · ${policyNames[selected]} ${value(comparison[current])} ${kind.baselineUnit}`;
 }
 
 function renderSelection() {
   if (!dataset) return;
-  const kind = metrics[metric.value];
+  const kind = selectedMetric();
   const reference = dataset.runs[baseline.value];
   const eagle = dataset.runs.eagle_scale;
   get("slip-workload").textContent = workload.selectedOptions[0].text;
@@ -197,12 +205,14 @@ function renderSelection() {
     get(prefix + "-latency").textContent = formatter.format(run.p95) + " ms";
   }
   get("metric-title").textContent = kind.title;
-  get("metric-unit").textContent = kind.unit;
-  get("baseline-name").textContent = policyNames[baseline.value];
+  get("metric-unit").textContent = kind.axisUnit;
+  const differentUnits = kind.unit !== kind.baselineUnit;
+  get("eagle-name").textContent = differentUnits ? "EAGLE-Scale (VMs)" : "EAGLE-Scale";
+  get("baseline-name").textContent = policyNames[baseline.value] + (differentUnits ? " (pods)" : "");
   for (const row of get("results-body").rows) {
     row.classList.toggle("selected-baseline", row.dataset.policy === baseline.value);
   }
-  get("metric-chart").setAttribute("aria-label", `Sampled ${kind.title.toLowerCase()} for EAGLE-Scale and ${policyNames[baseline.value]}`);
+  get("metric-chart").setAttribute("aria-label", `Sampled ${kind.title.toLowerCase()} for ${get("eagle-name").textContent} and ${get("baseline-name").textContent}`);
   draw();
 }
 

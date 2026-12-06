@@ -62,7 +62,7 @@
         <label for="metric">Trace to inspect
           <select id="metric">
             <option value="latency">Response time</option>
-            <option value="vms">Active virtual machines</option>
+            <option value="vms">Active VMs or pods</option>
             <option value="containers">Active containers</option>
             <option value="cpu">Modeled utilization</option>
           </select>
@@ -86,7 +86,7 @@
           <section class="plot" aria-labelledby="metric-title">
           <div class="plot-heading"><h3 id="metric-title">Response time</h3><span id="metric-unit">ms</span></div>
           <ul class="legend" aria-label="Trace legend">
-            <li><i class="eagle-line"></i>EAGLE-Scale</li>
+            <li><i class="eagle-line"></i><span id="eagle-name">EAGLE-Scale</span></li>
             <li><i class="baseline-line"></i><span id="baseline-name"></span></li>
           </ul>
           <canvas id="metric-chart" role="img" aria-label="Sampled comparison of response time"></canvas>
