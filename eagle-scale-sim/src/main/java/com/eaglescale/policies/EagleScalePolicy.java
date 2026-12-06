@@ -17,7 +17,7 @@ import java.util.List;
  */
 public class EagleScalePolicy {
     // Engines
-    private final HybridPredictor predictor = new HybridPredictor();
+    private final HybridPredictor predictor;
     private final CostOptimizer costOptimizer = new CostOptimizer(3); // 3 reserved instances
     private final ContainerVMManager containerVmManager = new ContainerVMManager();
     private final AnomalyDetector anomalyDetector = new AnomalyDetector();
@@ -25,6 +25,14 @@ public class EagleScalePolicy {
 
     private static final int PREDICTION_STEPS = 4;  // 1 min ahead
     private double previousLoad = 0;
+
+    public EagleScalePolicy() {
+        this(true);
+    }
+
+    public EagleScalePolicy(boolean useLstm) {
+        predictor = new HybridPredictor(useLstm);
+    }
 
     /**
      * Full EAGLE-Scale decision pipeline.

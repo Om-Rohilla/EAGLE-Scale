@@ -36,3 +36,6 @@ Thumbs.db
 
 # Logs
 *.log
+/dist/
+/.vercel/
+/explorer/data/.recordings.pending

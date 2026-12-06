@@ -118,18 +118,18 @@ public class MetricsCollector {
         pw.println("metric,value");
         pw.println("policy," + policyName);
         pw.println("workload," + workloadName);
-        pw.println("mean_rt_ms," + String.format("%.2f", getMeanRT()));
-        pw.println("p95_rt_ms," + String.format("%.2f", getP95RT()));
-        pw.println("p99_rt_ms," + String.format("%.2f", getP99RT()));
-        pw.println("max_rt_ms," + String.format("%.2f", getMaxRT()));
-        pw.println("sla_violations_pct," + String.format("%.2f", getSLAViolationRate()));
-        pw.println("prediction_rmse," + String.format("%.2f", getPredictionRMSE()));
-        pw.println("prediction_mape_pct," + String.format("%.2f", getPredictionMAPE()));
-        pw.println("total_cost," + String.format("%.2f", totalCost));
+        pw.printf(Locale.ROOT, "mean_rt_ms,%.2f%n", getMeanRT());
+        pw.printf(Locale.ROOT, "p95_rt_ms,%.2f%n", getP95RT());
+        pw.printf(Locale.ROOT, "p99_rt_ms,%.2f%n", getP99RT());
+        pw.printf(Locale.ROOT, "max_rt_ms,%.2f%n", getMaxRT());
+        pw.printf(Locale.ROOT, "sla_violations_pct,%.2f%n", getSLAViolationRate());
+        pw.printf(Locale.ROOT, "prediction_rmse,%.2f%n", getPredictionRMSE());
+        pw.printf(Locale.ROOT, "prediction_mape_pct,%.2f%n", getPredictionMAPE());
+        pw.printf(Locale.ROOT, "total_cost,%.2f%n", totalCost);
         pw.println("dropped_requests," + droppedRequests);
         pw.println("scaling_actions," + scalingActions);
-        pw.println("avg_vm_count," + String.format("%.2f", getAvgVmCount()));
-        pw.println("avg_cpu_util_pct," + String.format("%.2f", getAvgCpuUtilization()));
+        pw.printf(Locale.ROOT, "avg_vm_count,%.2f%n", getAvgVmCount());
+        pw.printf(Locale.ROOT, "avg_cpu_util_pct,%.2f%n", getAvgCpuUtilization());
         pw.println("total_data_points," + responseTimes.size());
         long elapsed = System.currentTimeMillis() - experimentStartTime;
         pw.println("experiment_time_sec," + (elapsed / 1000));
@@ -142,7 +142,7 @@ public class MetricsCollector {
         pw.println("time,arrival_rate,prediction,actual,vm_count,container_count,response_time,cpu_util");
         int n = timestamps.size();
         for (int i = 0; i < n; i++) {
-            pw.printf("%.1f,%.1f,%.1f,%.1f,%.0f,%.0f,%.2f,%.2f%n",
+            pw.printf(Locale.ROOT, "%.1f,%.1f,%.1f,%.1f,%.0f,%.0f,%.2f,%.2f%n",
                 i < timestamps.size() ? timestamps.get(i) : 0,
                 i < arrivalRates.size() ? arrivalRates.get(i) : 0,
                 i < predictions.size() ? predictions.get(i) : 0,

@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Compare four autoscaling policies against the same synthetic traffic. Explore measured results from the EAGLE-Scale Java simulator.">
+  <title>EAGLE-Scale · Autoscaling Explorer</title>
+  <link rel="icon" href="mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to comparison</a>
+  <header class="masthead">
+    <a class="wordmark" href="./"><img src="mark.svg" alt="" width="34" height="34">EAGLE-Scale</a>
+    <nav aria-label="Project links">
+      <a href="#explore">Workspace</a>
+      <a href="#method">How it works</a>
+      <a href="https://github.com/Om-Rohilla/EAGLE-Scale">Source</a>
+    </nav>
+  </header>
+  <main id="main" tabindex="-1">
+    <section class="intro" aria-labelledby="title">
+      <div class="wrap">
+        <div class="intro-copy">
+          <h1 id="title">When should capacity grow?</h1>
+          <p>Scale too late and requests queue. Scale too soon and idle machines cost money. Compare four ways to make that decision against exactly the same traffic.</p>
+          <a class="intro-action" href="#explore">Compare policies <span aria-hidden="true">↓</span></a>
+        </div>
+        <section class="comparison-slip" aria-labelledby="slip-title">
+          <div class="slip-heading"><h2 id="slip-title">Run comparison</h2><span id="slip-workload">Synthetic workload</span></div>
+          <div class="slip-row slip-labels"><span>Policy</span><span>Modeled cost</span><span>P95 latency</span></div>
+          <div class="slip-row"><strong>EAGLE-Scale</strong><output id="eagle-cost">—</output><output id="eagle-latency">—</output></div>
+          <div class="slip-row"><strong id="slip-baseline">Baseline</strong><output id="baseline-cost">—</output><output id="baseline-latency">—</output></div>
+          <a href="#results-title">See all four policies ↓</a>
+        </section>
+      </div>
+    </section>
+    <section class="workspace wrap" id="explore" aria-labelledby="workspace-title">
+      <div class="workspace-heading">
+        <h2 id="workspace-title">Policy workspace</h2>
+        <a id="download" class="download" download hidden>Download trace JSON</a>
+      </div>
+      <form id="controls">
+        <label for="workload">Traffic pattern
+          <select id="workload">
+            <option value="flashcrowd">Flash crowd</option>
+            <option value="increasing">Steady growth</option>
+            <option value="periodic">Periodic peaks</option>
+            <option value="unpredictable">Irregular bursts</option>
+            <option value="flight">Flight bookings</option>
+            <option value="multiseason">Week-long cycles</option>
+          </select>
+        </label>
+        <label for="baseline">Compare EAGLE-Scale with
+          <select id="baseline">
+            <option value="kubernetes_hpa">Kubernetes HPA model</option>
+            <option value="load_aware">Load-aware policy</option>
+            <option value="average_load">Average-load policy</option>
+          </select>
+        </label>
+        <label for="metric">Trace to inspect
+          <select id="metric">
+            <option value="latency">Response time</option>
+            <option value="vms">Active VMs or pods</option>
+            <option value="containers">Active containers</option>
+            <option value="cpu">Modeled utilization</option>
+          </select>
+        </label>
+      </form>
+      <div class="run-heading">
+        <p id="run-description" class="run-description"></p>
+        <p class="run-peak" id="run-peak" hidden><span>Peak sampled demand</span> <strong id="preview-peak">—</strong></p>
+      </div>
+      <div id="loading" role="status">Loading simulation data…</div>
+      <div id="load-error" role="alert" hidden>
+        <p>Couldn’t load this workload. Check your connection and try again.</p>
+        <button type="button" id="retry">Try again</button>
+      </div>
+      <div id="experiment" hidden>
+        <div class="plots">
+          <section class="plot" aria-labelledby="traffic-title">
+          <div class="plot-heading"><h3 id="traffic-title">Incoming traffic</h3><span>Requests/s</span></div>
+          <canvas id="traffic-chart" role="img" aria-label="Sampled incoming requests per second over simulated time"></canvas>
+          </section>
+          <section class="plot" aria-labelledby="metric-title">
+          <div class="plot-heading"><h3 id="metric-title">Response time</h3><span id="metric-unit">ms</span></div>
+          <ul class="legend" aria-label="Trace legend">
+            <li><i class="eagle-line"></i><span id="eagle-name">EAGLE-Scale</span></li>
+            <li><i class="baseline-line"></i><span id="baseline-name"></span></li>
+          </ul>
+          <canvas id="metric-chart" role="img" aria-label="Sampled comparison of response time"></canvas>
+          </section>
+          <div class="inspect">
+            <div class="timeline-tools">
+              <button type="button" id="play-trace">Play trace</button>
+              <button type="button" id="restart-trace">Back to start</button>
+            </div>
+            <label for="time">Inspect a sampled step <output id="time-label" for="time"></output></label>
+            <input type="range" id="time" min="0" max="0" value="0">
+            <p id="step-values"></p>
+          </div>
+        </div>
+        <p class="chart-footnote">Charts show sampled steps. Full-run results include every step.</p>
+        <section class="results" aria-labelledby="results-title">
+          <h3 id="results-title">Full-run results</h3>
+          <div class="table-scroll" tabindex="0" role="region" aria-label="Four-policy comparison table">
+            <table>
+              <caption>Four policies on the same workload, measured over the complete run</caption>
+              <thead><tr><th scope="col">Policy</th><th scope="col">Modeled cost</th><th scope="col">P95 latency</th><th scope="col">Steps over 100 ms (%)</th><th scope="col">Dropped requests</th></tr></thead>
+              <tbody id="results-body"></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+      <noscript><p>Enable JavaScript to inspect the recordings, or download the raw simulator code from GitHub.</p></noscript>
+    </section>
+    <section class="method" id="method" aria-labelledby="method-title">
+      <div class="wrap">
+        <div class="method-intro"><h2 id="method-title">How the experiment works</h2>
+        <p>For platform engineers comparing capacity policies, and students learning why a faster response can cost more. Start with a flash crowd, switch the trace to active machines, then check whether the extra capacity reduced latency or dropped requests.</p></div>
+        <dl>
+          <div><dt>Forecast the demand</dt><dd>Every 15 seconds the Java simulator supplies an arrival rate. EAGLE-Scale fits a quadratic curve to up to 20 recent observations. A z-score and the change since the last step flag unusual demand.</dd></div>
+          <div><dt>Compare the response</dt><dd>EAGLE-Scale adjusts virtual machines and containers. Compare it with a reactive CPU threshold, a load-aware forecast, or a simplified Kubernetes HPA. Each sees the same synthetic arrivals.</dd></div>
+          <div><dt>Read the trade-off</dt><dd>P95 is the 95th percentile of simulated step latency. Read it alongside modeled spend, the percentage of steps above 100 ms, and dropped requests. The policies use different allocation and pricing rules.</dd></div>
+        </dl>
+        <p class="method-note">The workloads are synthetic and the HPA baseline is an approximation. The website uses the Java-only mode with polynomial predictions. It replays recorded results from the simulator. <a href="https://github.com/Om-Rohilla/EAGLE-Scale#reproduce-the-results">Reproduce the results on your machine</a>.</p>
+      </div>
+    </section>
+  </main>
+  <footer class="wrap">
+    <a class="wordmark" href="#main"><img src="mark.svg" alt="" width="28" height="28">EAGLE-Scale</a>
+    <nav aria-label="Connect with Om Rohilla"><strong>Connect with Om Rohilla</strong>
+      <a href="https://x.com/rhll_om">X</a><a href="https://www.linkedin.com/in/rohilla-om/">LinkedIn</a><a href="https://github.com/Om-Rohilla">GitHub</a>
+    </nav>
+  </footer>
+</body>
+</html>

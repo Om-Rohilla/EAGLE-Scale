@@ -3,6 +3,10 @@ package com.eaglescale;
 import com.eaglescale.workloads.*;
 import com.eaglescale.policies.*;
 import com.eaglescale.utils.MetricsCollector;
+import java.io.IOException;
+import java.io.UncheckedIOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
@@ -25,9 +29,7 @@ public class EagleScaleSimulation {
 
     // Simulation parameters
     private static final double INTERVAL = 15.0;          // Time step: 15 seconds
-    private static final double CAPACITY_PER_VM = 500.0;   // req/s per VM
     private static final double BASE_RT = 8.0;             // Base response time (ms)
-    private static final double VM_SPINUP_DELAY = 60.0;    // VM boot time (seconds)
 
     // State
     private final Random random = new Random(42);
@@ -36,6 +38,10 @@ public class EagleScaleSimulation {
         // Parse arguments
         String workloadType = args.length > 0 ? args[0] : "flashcrowd";
         String policyType = args.length > 1 ? args[1] : "eagle_scale";
+        if (args.length > 3 || (args.length == 3 && !args[2].equals("--java-only"))) {
+            throw new IllegalArgumentException("Usage: EagleScaleSimulation <workload> <policy> [--java-only]");
+        }
+        boolean useLstm = args.length < 3;
 
         System.out.println("╔══════════════════════════════════════════╗");
         System.out.println("║      EAGLE-Scale Simulation Engine      ║");
@@ -45,10 +51,14 @@ public class EagleScaleSimulation {
         System.out.println("──────────────────────────────────────────");
 
         EagleScaleSimulation sim = new EagleScaleSimulation();
-        sim.run(workloadType, policyType);
+        sim.run(workloadType, policyType, useLstm);
     }
 
     public void run(String workloadType, String policyType) {
+        run(workloadType, policyType, true);
+    }
+
+    private void run(String workloadType, String policyType, boolean useLstm) {
         // Get simulation duration from workload
         double duration = getDuration(workloadType);
         int totalSteps = (int)(duration / INTERVAL);
@@ -63,11 +73,10 @@ public class EagleScaleSimulation {
         AverageLoadPolicy avgPolicy = new AverageLoadPolicy();
         LoadAwarePolicy loadAwarePolicy = new LoadAwarePolicy();
         KubernetesHPAPolicy k8sPolicy = new KubernetesHPAPolicy();
-        EagleScalePolicy eaglePolicy = new EagleScalePolicy();
+        EagleScalePolicy eaglePolicy = new EagleScalePolicy(useLstm);
 
         // Workload history
         List<Double> history = new ArrayList<>();
-        double previousLoad = 0;
 
         // Reset workload RNG for reproducibility
         FlashCrowdWorkload flashWorkload = new FlashCrowdWorkload();
@@ -148,8 +157,6 @@ public class EagleScaleSimulation {
                 metrics.recordPrediction(arrivalRate, arrivalRate); // No prediction
             }
 
-            previousLoad = arrivalRate;
-
             // Progress output
             if (step % progressInterval == 0 || step == totalSteps - 1) {
                 double pct = (step + 1.0) / totalSteps * 100;
@@ -162,11 +169,12 @@ public class EagleScaleSimulation {
 
         // === EXPORT RESULTS ===
         try {
-            String baseFilename = "results/" + workloadType + "_" + policyType;
+            Path output = Files.createDirectories(Path.of("results"));
+            String baseFilename = output.resolve(workloadType + "_" + policyType).toString();
             metrics.exportSummaryCSV(baseFilename + "_summary.csv");
             metrics.exportTimeSeriesCSV(baseFilename + "_timeseries.csv");
-        } catch (Exception e) {
-            System.err.println("Error exporting results: " + e.getMessage());
+        } catch (IOException e) {
+            throw new UncheckedIOException("Could not export simulation results", e);
         }
 
         // Print summary
